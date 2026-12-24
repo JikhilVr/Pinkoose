@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>For Pinkoose — A Little Something From My Heart</title>
+
+  <!-- Google Fonts: Fantasy English + Crisp Malayalam -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #070913;
+      --bg-mid: #101628;
+      --bg-velvet: #1e1431;
+      --gold: #e6c27a;
+      --gold-bright: #fce8b6;
+      --gold-amber: #d4963f;
+      --gold-dim: rgba(230, 194, 122, 0.35);
+      --parchment-light: #fcf6e8;
+      --parchment-mid: #f2e4c4;
+      --parchment-edge: #dfc89c;
+      --ink: #2b1f16;
+      --ink-soft: #594433;
+      --cover-bg: #2a1426;
+      --cover-bg-deep: #140912;
+      --shadow-book: 0 32px 76px rgba(0, 0, 0, 0.72), 0 0 48px rgba(230, 194, 122, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100vh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(44, 62, 102, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(92, 42, 74, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 50% 30%, var(--bg-velvet) 0%, var(--bg-mid) 48%, var(--bg-deep) 100%);
+      color: var(--parchment-light);
+      font-family: 'Noto Sans Malayalam', 'Cormorant Garamond', sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: clamp(8px, 1.8vh, 18px) clamp(10px, 2.5vw, 24px);
+    }
+
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at center, transparent 48%, rgba(4, 5, 12, 0.65) 100%);
+    }
+
+    #butterfly-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .butterfly {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--b-size, 28px);
+      height: var(--b-size, 28px);
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(255, 224, 152, 0.65));
+      will-change: transform, opacity;
+    }
+
+    .butterfly-wings {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .wing-left {
+      transform-origin: 31px 32px;
+      animation: flapLeft var(--flap-dur, 0.36s) ease-in-out infinite alternate;
+    }
+
+    .wing-right {
+      transform-origin: 33px 32px;
+      animation: flapRight var(--flap-dur, 0.36s) ease-in-out infinite alternate;
+    }
+
+    @keyframes flapLeft {
+      0% { transform: scaleX(1) rotate(0deg); }
+      100% { transform: scaleX(0.32) rotate(-6deg); }
+    }
+
+    @keyframes flapRight {
+      0% { transform: scaleX(1) rotate(0deg); }
+      100% { transform: scaleX(0.32) rotate(6deg); }
+    }
+
+    .audio-control {
+      position: fixed;
+      top: clamp(10px, 1.8vh, 18px);
+      right: clamp(10px, 2vw, 18px);
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(252, 224, 158, 0.42);
+      background: rgba(16, 12, 28, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--gold-bright);
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .audio-control:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+    }
+
+    .audio-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(252, 224, 158, 0.35);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .audio-control.playing .audio-dot {
+      background: #86efac;
+      box-shadow: 0 0 8px #86efac;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 720px;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(6px, 1.2vh, 12px);
+      min-height: 0;
+    }
+
+    .book-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: min(640px, 100%);
+      perspective: 1800px;
+    }
+
+    .view-card {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(28px, 0, -40px) rotateY(-10deg) scale(0.96);
+      transition:
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.55s ease;
+      will-change: transform, opacity;
+    }
+
+    .view-card.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+      z-index: 3;
+    }
+
+    .view-card.exit-left {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(-44px, 0, -50px) rotateY(14deg) scale(0.94);
+      z-index: 2;
+    }
+
+    .view-card.exit-right {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(44px, 0, -50px) rotateY(-14deg) scale(0.94);
+      z-index: 2;
+    }
+
+    /* Warm Candlelight Aura behind the booklet */
+    .candle-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(240, 190, 104, 0.14) 0%, rgba(200, 126, 62, 0.05) 32%, transparent 62%);
+      animation: candleFlicker 5.5s ease-in-out infinite alternate;
+      will-change: opacity, transform;
+    }
+
+    @keyframes candleFlicker {
+      0% { opacity: 0.72; transform: scale(0.98); }
+      35% { opacity: 0.92; transform: scale(1.02); }
+      65% { opacity: 0.80; transform: scale(1.00); }
+      100% { opacity: 1.0; transform: scale(1.03); }
+    }
+    /* Closed Fantasy Cover - Enchanted Twilight Aurora Redesign */
+    .cover-card {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(168, 85, 247, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 84% 24%, rgba(244, 114, 182, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 52% 86%, rgba(16, 185, 129, 0.28) 0%, transparent 52%),
+        radial-gradient(circle at 50% 48%, rgba(230, 194, 122, 0.16) 0%, transparent 60%),
+        linear-gradient(140deg, #1b0f35 0%, #3b1742 32%, #4e1f3a 58%, #102a30 88%, #0a1426 100%);
+      background-size: 160% 160%;
+      animation: coverAuroraShift 14s ease-in-out infinite alternate;
+      border: 1.5px solid rgba(252, 232, 182, 0.65);
+      box-shadow:
+        0 34px 80px rgba(0, 0, 0, 0.78),
+        0 0 60px rgba(192, 132, 252, 0.22),
+        0 0 90px rgba(244, 180, 110, 0.14),
+        inset 0 0 70px rgba(8, 4, 18, 0.62);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(18px, 4vw, 34px);
+    }
+
+    @keyframes coverAuroraShift {
+      0% { background-position: 0% 20%; }
+      50% { background-position: 100% 60%; }
+      100% { background-position: 25% 100%; }
+    }
+    /* Closed Fantasy Cover */
+    .cover-card {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 168, 198, 0.24) 0%, transparent 44%),
+        radial-gradient(circle at 82% 18%, rgba(168, 118, 255, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 50% 82%, rgba(240, 186, 102, 0.24) 0%, transparent 50%),
+        linear-gradient(145deg, #4b1d45 0%, #2b1338 38%, #1a0d2a 72%, #11081c 100%);
+      border: 1.5px solid rgba(252, 224, 158, 0.62);
+      box-shadow:
+        var(--shadow-book),
+        0 0 65px rgba(214, 134, 178, 0.22),
+        0 0 95px rgba(142, 92, 214, 0.18),
+        inset 0 0 75px rgba(0, 0, 0, 0.56);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(16px, 3.6vw, 30px);
+    }
+
+    /* Animated iridescent sheen drifting across the cover */
+    .cover-card::after {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(
+        from 0deg at 50% 50%,
+        transparent 0deg,
+        rgba(255, 198, 214, 0.08) 55deg,
+        rgba(252, 226, 158, 0.12) 110deg,
+        transparent 165deg,
+        rgba(176, 130, 255, 0.09) 240deg,
+        transparent 310deg
+      );
+      animation: coverAuraSpin 16s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes coverAuraSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Spine binding accent on left side */
+    .cover-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.58), rgba(246,198,132,0.22) 60%, transparent);
+      border-right: 1px solid rgba(252, 224, 158, 0.28);
+      z-index: 2;
+    }
+
+    .cover-frame {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border: 1px solid rgba(252, 224, 158, 0.48);
+      border-radius: 14px;
+      padding: clamp(14px, 3vh, 30px) clamp(14px, 3.6vw, 32px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.8vh, 18px);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 220, 175, 0.07) 0%, transparent 66%);
+      box-shadow: inset 0 0 38px rgba(242, 168, 198, 0.08), inset 0 0 0 4px rgba(18, 8, 28, 0.45), inset 0 0 0 5px rgba(252, 224, 158, 0.16);
+    }
+
+    /* Ornate Shimmering Cover Corner Flourishes */
+    .cover-corner {
+      position: absolute;
+      width: clamp(30px, 6vw, 44px);
+      height: clamp(30px, 6vw, 44px);
+      color: #f7d996;
+      opacity: 0.78;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(252, 214, 134, 0.45));
+      animation: cornerShimmer 4.2s ease-in-out infinite alternate;
+    }
+    .cover-corner.tl { top: 8px; left: 8px; }
+    .cover-corner.tr { top: 8px; right: 8px; transform: scaleX(-1); }
+    .cover-corner.bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+    .cover-corner.br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+    @keyframes cornerShimmer {
+      0% { opacity: 0.52; filter: drop-shadow(0 0 4px rgba(244, 168, 192, 0.3)); }
+      100% { opacity: 0.96; filter: drop-shadow(0 0 10px rgba(252, 224, 150, 0.75)); }
+    }
+
+    /* Floating Miniature Golden Sparkles on Cover */
+    .cover-sparkle {
+      position: absolute;
+      color: #ffe8b3;
+      font-size: var(--s-size, 12px);
+      pointer-events: none;
+      text-shadow: 0 0 10px rgba(255, 222, 138, 0.95), 0 0 18px rgba(244, 152, 192, 0.65);
+      animation: sparkleFloat var(--s-dur, 4.6s) ease-in-out infinite;
+      animation-delay: var(--s-delay, 0s);
+      will-change: transform, opacity;
+    }
+
+    @keyframes sparkleFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.72) rotate(0deg); opacity: 0.3; }
+      50% { transform: translate3d(0, -10px, 0) scale(1.22) rotate(22deg); opacity: 1; }
+    }
+
+    /* Ornate Wax Seal Emblem */
+    .wax-seal {
+      position: relative;
+      width: clamp(46px, 8.5vh, 66px);
+      height: clamp(46px, 8.5vh, 66px);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, #d44d6d 0%, #8f1d3a 54%, #4f0c20 100%);
+      border: 2px solid rgba(252, 226, 162, 0.72);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.58),
+        inset 0 2px 8px rgba(255, 200, 215, 0.35),
+        0 0 24px rgba(224, 116, 148, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: sealGlowPulse 3.6s ease-in-out infinite;
+    }
+
+    @keyframes sealGlowPulse {
+      0%, 100% {
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.58),
+          inset 0 2px 8px rgba(255, 200, 215, 0.32),
+          0 0 20px rgba(232, 128, 158, 0.38);
+      }
+      50% {
+        box-shadow:
+          0 8px 28px rgba(0, 0, 0, 0.58),
+          inset 0 2px 10px rgba(255, 220, 228, 0.48),
+          0 0 34px rgba(248, 186, 122, 0.65),
+          0 0 54px rgba(224, 116, 148, 0.38);
+      }
+    }
+
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px dashed rgba(252, 228, 174, 0.62);
+    }
+
+    .wax-seal span {
+      font-family: 'Cinzel Decorative', 'Cinzel', serif;
+      font-size: clamp(1.05rem, 2.6vw, 1.24rem);
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: 0.05em;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.68);
+    }
+
+    /* Animated Gold-Foil Cover Title */
+    .cover-title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(6px, 1.3vh, 12px);
+      max-width: 520px;
+    }
+
+    .cover-heading {
+      font-family: 'Cinzel Decorative', 'Cinzel', serif;
+      font-size: clamp(1.32rem, min(4.8vw, 4.6vh), 2.35rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.03em;
+      background: linear-gradient(
+        110deg,
+        #f2c572 0%,
+        #fff4cf 24%,
+        #f4b8c8 48%,
+        #fff6d6 72%,
+        #d99f45 100%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 16px rgba(242, 186, 108, 0.32));
+      animation: goldFoilShift 5.5s linear infinite;
+    }
+
+    @keyframes goldFoilShift {
+      0% { background-position: 0% center; }
+      100% { background-position: 240% center; }
+    }
+
+    .cover-divider {
+      width: clamp(90px, 32%, 170px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(252, 224, 158, 0.85), transparent);
+      position: relative;
+    }
+
+    .cover-divider::after {
+      content: '✦';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.72rem;
+      color: #fce8b6;
+      text-shadow: 0 0 10px rgba(252, 224, 158, 0.9);
+      background: #221030;
+      padding: 0 6px;
+    }
+
+    .cover-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(0.96rem, min(2.8vw, 2.5vh), 1.32rem);
+      line-height: 1.38;
+      color: #f9e8ee;
+      max-width: 440px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .cover-dedication {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(252, 214, 162, 0.5);
+      background: linear-gradient(135deg, rgba(255, 190, 212, 0.14) 0%, rgba(242, 188, 102, 0.14) 100%);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 0 14px rgba(255, 224, 176, 0.12);
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.6rem, min(1.8vw, 1.5vh), 0.78rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background-clip: padding-box;
+    }
+
+    .cover-dedication span {
+      background: linear-gradient(
+        110deg,
+        #ffe29e 0%,
+        #ffffff 32%,
+        #ffc4d6 60%,
+        #f7c873 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldFoilShift 4.8s linear infinite;
+    }
+
+    .btn-open {
+      margin-top: 2px;
+      padding: clamp(10px, 1.6vh, 13px) clamp(24px, 5vw, 34px);
+      border-radius: 999px;
+      border: 1.5px solid #fff0c4;
+      background: linear-gradient(135deg, #f3a9bc 0%, #fce8b6 36%, #e6b45c 72%, #f7d594 100%);
+      background-size: 200% auto;
+      color: #241122;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: clamp(0.76rem, min(2.2vw, 1.9vh), 0.94rem);
+      letter-spacing: 0.09em;
+      cursor: pointer;
+      box-shadow:
+        0 10px 30px rgba(230, 174, 112, 0.42),
+        0 0 22px rgba(244, 152, 188, 0.28),
+        inset 0 1px 0 rgba(255,255,255,0.88);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-position 0.45s ease;
+      animation: btnGlowPulse 3.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes btnGlowPulse {
+      0%, 100% {
+        box-shadow:
+          0 10px 28px rgba(230, 174, 112, 0.36),
+          0 0 18px rgba(244, 152, 188, 0.22),
+          inset 0 1px 0 rgba(255,255,255,0.88);
+      }
+      50% {
+        box-shadow:
+          0 14px 38px rgba(244, 198, 122, 0.56),
+          0 0 32px rgba(244, 152, 188, 0.48),
+          inset 0 1px 0 rgba(255,255,255,0.95);
+      }
+    }
+
+    .btn-open:hover {
+      transform: translateY(-2px) scale(1.04);
+      background-position: right center;
+      box-shadow:
+        0 16px 42px rgba(246, 202, 128, 0.62),
+        0 0 36px rgba(248, 168, 200, 0.52),
+        inset 0 1px 0 rgba(255,255,255,0.98);
+    }
+
+    .btn-open:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Antique Parchment Page */
+    .page-card {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.58), transparent 44%),
+        radial-gradient(circle at 88% 92%, rgba(196, 155, 96, 0.3), transparent 50%),
+        linear-gradient(165deg, var(--parchment-light) 0%, var(--parchment-mid) 68%, var(--parchment-edge) 100%);
+      border: 1px solid rgba(183, 145, 78, 0.62);
+      box-shadow: var(--shadow-book), inset 0 0 46px rgba(145, 105, 52, 0.22);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      padding: clamp(12px, 2.6vh, 26px) clamp(12px, 3vw, 28px);
+    }
+
+    /* Subtle gold-leaf shimmer border */
+    .page-inner {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      border: 1px solid rgba(168, 128, 62, 0.38);
+      border-radius: 10px;
+      padding: clamp(16px, 2.8vh, 30px) clamp(14px, 3.2vw, 30px);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      box-shadow: inset 0 0 24px rgba(168, 128, 62, 0.08);
+    }
+
+    .page-inner::-webkit-scrollbar { display: none; }
+
+    /* Ornate SVG Corner Filigree */
+    .corner-svg {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      color: rgba(154, 114, 52, 0.72);
+      pointer-events: none;
+    }
+    .corner-svg.tl { top: 6px; left: 6px; }
+    .corner-svg.tr { top: 6px; right: 6px; transform: scaleX(-1); }
+    .corner-svg.bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+    .corner-svg.br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(168, 128, 62, 0.28);
+    }
+
+    .page-chapter {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #875e27;
+    }
+
+    .reveal-skip-btn {
+      background: transparent;
+      border: 1px solid rgba(140, 101, 44, 0.38);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      color: #7c5823;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.25s ease;
+    }
+
+    .reveal-skip-btn:hover { background: rgba(168, 128, 62, 0.14); }
+    .reveal-skip-btn.hidden { opacity: 0; pointer-events: none; }
+
+    .page-heading {
+      font-family: 'Noto Sans Malayalam', 'Cinzel', serif;
+      font-size: clamp(1.22rem, min(3.6vw, 3.2vh), 1.78rem);
+      font-weight: 700;
+      color: #4f2b1f;
+      margin-bottom: clamp(8px, 1.4vh, 14px);
+      line-height: 1.38;
+    }
+
+    .page-heading.english-accent {
+      font-family: 'Cinzel Decorative', 'Cinzel', serif;
+      letter-spacing: 0.03em;
+    }
+
+    .page-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(10px, 1.8vh, 18px);
+    }
+
+    /* Ancient Ink Spellbook Materialize Reveal */
+    .story-line {
+      position: relative;
+      font-size: clamp(0.86rem, min(2.2vw, 2.05vh), 1.08rem);
+      line-height: 1.72;
+      color: var(--ink);
+      opacity: 0;
+      filter: blur(4px);
+      clip-path: inset(0 100% 0 0);
+      transform: translate3d(0, 6px, 0);
+      transition:
+        opacity 0.95s ease,
+        filter 1.05s ease,
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        clip-path 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, filter, transform, clip-path;
+    }
+
+    /* Shimmering golden ink sweep as sentence appears */
+    .story-line::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(252, 224, 152, 0.55) 50%, transparent 100%);
+      transform: translateX(-110%);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .story-line.revealed {
+      opacity: 1;
+      filter: blur(0px);
+      clip-path: inset(0 0% 0 0);
+      transform: translate3d(0, 0, 0);
+    }
+
+    .story-line.revealed::after {
+      animation: goldSweep 1.35s ease-out forwards;
+    }
+
+    @keyframes goldSweep {
+      0% { transform: translateX(-100%); opacity: 0.9; }
+      75% { opacity: 0.6; }
+      100% { transform: translateX(110%); opacity: 0; }
+    }
+
+    .story-line.highlight {
+      font-family: 'Cormorant Garamond', 'Noto Sans Malayalam', serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(1.08rem, 2.6vw, 1.28rem);
+      color: #4e2b20;
+    }
+
+    .story-line.bold-promise {
+      font-weight: 700;
+      color: #4a2326;
+      border-left: 3px solid rgba(183, 134, 62, 0.65);
+      padding-left: 14px;
+    }
+
+    .signature-block {
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(168, 128, 62, 0.42);
+      text-align: right;
+    }
+
+    .signature-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--ink-soft);
+    }
+
+    .signature-name {
+      font-family: 'Cinzel Decorative', 'Noto Sans Malayalam', serif;
+      font-size: clamp(1.45rem, 4vw, 1.85rem);
+      font-weight: 700;
+      color: #5c2732;
+      margin-top: 2px;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-reread {
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid #8c652c;
+      background: linear-gradient(135deg, #3c2233 0%, #261421 100%);
+      color: var(--gold-bright);
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(42, 24, 38, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-reread.secondary {
+      background: transparent;
+      color: #4f2b1f;
+    }
+
+    .btn-reread:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(42, 24, 38, 0.35);
+    }
+
+    /* Navigation Bar below the book */
+    .nav-bar {
+      width: 100%;
+      max-width: 680px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .nav-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(18, 22, 42, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--gold-bright);
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+    }
+
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(230, 194, 122, 0.28);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .dot.active {
+      background: var(--gold-bright);
+      transform: scale(1.38);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .page-counter {
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: rgba(248, 226, 173, 0.74);
+    }
+
+    .swipe-hint {
+      flex-shrink: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(0.76rem, 1.6vh, 0.88rem);
+      line-height: 1.2;
+      color: rgba(248, 226, 173, 0.56);
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .swipe-hint.visible { opacity: 1; }
+
+    /* Mobile Adjustments */
+    @media (max-width: 520px) {
+      .nav-btn { padding: 8px 13px; font-size: 0.7rem; }
+      .page-header { margin-bottom: 10px; padding-bottom: 7px; }
+      .signature-block { padding-top: 10px; margin-top: 4px; }
+      .final-actions { margin-top: 8px; }
+      .btn-reread { padding: 8px 16px; font-size: 0.72rem; }
+    }
+
+    @media (max-height: 620px) {
+      .swipe-hint { display: none; }
+      .cover-frame { gap: 8px; padding: 12px 16px; }
+      .cover-divider { display: none; }
+    }
+
+    .swipe-hint.visible { opacity: 1; }
+
+    /* Mobile Adjustments */
+    @media (max-width: 520px) {
+      .book-wrapper { min-height: clamp(500px, 76dvh, 660px); }
+      .nav-btn { padding: 10px 14px; font-size: 0.72rem; }
+      .wax-seal { width: 50px; height: 50px; }
+    }
+
+    /* Reduced Motion Support */
+    @media (prefers-reduced-motion: reduce) {
+      .view-card, .story-line, .btn-open, .nav-btn {
+        transition-duration: 0.15s !important;
+      }
+      .story-line {
+        filter: none !important;
+        clip-path: none !important;
+      }
+      .candle-aura, .wing-left, .wing-right {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Warm Candlelight Flicker Aura -->
+  <div class="candle-aura" aria-hidden="true"></div>
+  <!-- Floating Golden Dust & Magic Ink Trail Canvas -->
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <!-- Enchanted Butterflies Container -->
+  <div id="butterfly-layer" aria-hidden="true"></div>
+
+  <!-- Audio Toggle -->
+  <button id="audioToggle" class="audio-control" type="button" aria-label="Toggle music box melody">
+    <span class="audio-dot"></span>
+    <span id="audioLabel">Music Off</span>
+  </button>
+
+  <main class="stage">
+    <section class="book-wrapper" id="bookWrapper" aria-live="polite">
+
+      <!-- COVER -->
+      <article class="view-card cover-card active" data-index="0" aria-label="Book cover">
+        <div class="cover-frame">
+          <!-- Ornate Shimmering Corner Flourishes -->
+          <svg class="cover-corner tl" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M2 46V10C2 5.6 5.6 2 10 2H46" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 30C8 17.8 17.8 8 30 8" stroke="currentColor" stroke-width="1.1"/>
+            <circle cx="9" cy="9" r="2.6" fill="currentColor"/>
+          </svg>
+          <svg class="cover-corner tr" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M2 46V10C2 5.6 5.6 2 10 2H46" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 30C8 17.8 17.8 8 30 8" stroke="currentColor" stroke-width="1.1"/>
+            <circle cx="9" cy="9" r="2.6" fill="currentColor"/>
+          </svg>
+          <svg class="cover-corner bl" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M2 46V10C2 5.6 5.6 2 10 2H46" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 30C8 17.8 17.8 8 30 8" stroke="currentColor" stroke-width="1.1"/>
+            <circle cx="9" cy="9" r="2.6" fill="currentColor"/>
+          </svg>
+          <svg class="cover-corner br" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M2 46V10C2 5.6 5.6 2 10 2H46" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 30C8 17.8 17.8 8 30 8" stroke="currentColor" stroke-width="1.1"/>
+            <circle cx="9" cy="9" r="2.6" fill="currentColor"/>
+          </svg>
+
+          <!-- Floating Miniature Sparkles -->
+          <span class="cover-sparkle" style="top: 14%; left: 16%; --s-size: 13px; --s-dur: 4.2s; --s-delay: 0s;" aria-hidden="true">✦</span>
+          <span class="cover-sparkle" style="top: 22%; right: 15%; --s-size: 11px; --s-dur: 5.1s; --s-delay: 1.1s;" aria-hidden="true">✧</span>
+          <span class="cover-sparkle" style="bottom: 22%; left: 14%; --s-size: 10px; --s-dur: 4.8s; --s-delay: 0.6s;" aria-hidden="true">✧</span>
+          <span class="cover-sparkle" style="bottom: 16%; right: 18%; --s-size: 14px; --s-dur: 4.5s; --s-delay: 1.7s;" aria-hidden="true">✦</span>
+          <span class="cover-sparkle" style="top: 46%; left: 10%; --s-size: 9px; --s-dur: 5.4s; --s-delay: 2.1s;" aria-hidden="true">✦</span>
+          <span class="cover-sparkle" style="top: 52%; right: 11%; --s-size: 10px; --s-dur: 4.9s; --s-delay: 0.9s;" aria-hidden="true">✦</span>
+
+          <div class="wax-seal" aria-hidden="true"><span>PP</span></div>
+
+          <div class="cover-title-wrap">
+            <h1 class="cover-heading">For my little demon</h1>
+            <div class="cover-divider" aria-hidden="true"></div>
+            <p class="cover-subtitle">A little story, a little magic, and a whole lot of love</p>
+            <div class="cover-dedication"><span>ESPECIALLY FOR MY LITTLE PINKOOSE.</span></div>
+          </div>
+
+          <button id="openBookBtn" class="btn-open" type="button">Open the Booklet ✨</button>
+        </div>
+      </article>
+
+      <!-- PAGE 1 -->
+      <article class="view-card page-card" data-index="1" aria-label="Page 1: The Light in the Dark">
+        <div class="page-inner">
+          <svg class="corner-svg tl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg tr" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg bl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg br" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <div class="page-header">
+            <span class="page-chapter">Chapter I · The Light in the Dark</span>
+            <button class="reveal-skip-btn" type="button">Reveal all</button>
+          </div>
+          <h2 class="page-heading story-line">പിങ്കൂസേ...</h2>
+          <div class="page-body">
+            <p class="story-line">ഞാനൊരു കാലത്ത് ഒരുപാട് വിഷമങ്ങളും വേദനകളും ഉള്ളിൽ ഏറ്റിക്കൊണ്ട് നടന്ന ഒരാളായിരുന്നു. എന്നെ മനസ്സിലാക്കാനോ, എന്റെ കാര്യങ്ങൾ കേൾക്കാനോ ആരും ഇല്ലാതിരുന്ന കാലം.</p>
+            <p class="story-line">അങ്ങനെയുള്ള ഒരാളുടെ life-ലേക്ക് ഒരു candle light പോലെ വന്നവളാണ് മോള്.</p>
+            <p class="story-line">മോള് വന്നതുകൊണ്ട് എന്റെ ജീവിതത്തിലെ എല്ലാ പ്രശ്നങ്ങളും മാറിയെന്നല്ല... പക്ഷേ, ആ ഇരുട്ടിനിടയിലും ചിരിക്കാൻ ചില കാരണങ്ങൾ ഉണ്ടെന്ന് എന്നെ ഓർമ്മിപ്പിച്ചത് നീയാണ്.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- PAGE 2 -->
+      <article class="view-card page-card" data-index="2" aria-label="Page 2: My Little Sister">
+        <div class="page-inner">
+          <svg class="corner-svg tl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg tr" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg bl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg br" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <div class="page-header">
+            <span class="page-chapter">Chapter II · My Little Sister</span>
+            <button class="reveal-skip-btn" type="button">Reveal all</button>
+          </div>
+          <div class="page-body">
+            <p class="story-line">അന്നൊരു photo ചോദിച്ച് message അയച്ചതിൽ തുടങ്ങിയതാണ് നമ്മുടെ ഈ ബന്ധം. അവിടെ നിന്ന് ഇന്നത്തെ ഈ നിമിഷം വരെ നമ്മൾ ഒരുപാട് അടുത്തു. ഇന്ന് എന്റെ life-ൽ നിന്ന് മുറിച്ചുമാറ്റാൻ കഴിയാത്ത ഒരു ഭാഗമാണ് നീ. എന്റെ സ്വന്തം കുഞ്ഞനിയത്തി.</p>
+            <p class="story-line">മോള് എന്റെ ജീവിതത്തിലേക്ക് വന്നത് ഒരു അപ്രതീക്ഷിതമായിട്ടായിരിക്കാം. പക്ഷേ, എന്റെ ജീവിതത്തിൽ നിനക്കുള്ള സ്ഥാനം ഒരിക്കലും യാദൃശ്ചികമല്ല. അത് മോളു മോളുടെ സ്നേഹം കൊണ്ട് സ്വന്തമാക്കിയതാണ്.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- PAGE 3 -->
+      <article class="view-card page-card" data-index="3" aria-label="Page 3: Fights & Promises">
+        <div class="page-inner">
+          <svg class="corner-svg tl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg tr" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg bl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg br" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <div class="page-header">
+            <span class="page-chapter">Chapter III · Fights &amp; Promises</span>
+            <button class="reveal-skip-btn" type="button">Reveal all</button>
+          </div>
+          <div class="page-body">
+            <p class="story-line">ഒരുപാട് വഴക്കുകളും തല്ലുകളും നമുക്കിടയിൽ ഉണ്ടായിട്ടുണ്ട്... ഇനിയും ഉണ്ടാവും... 😂</p>
+            <p class="story-line">പക്ഷേ, നമ്മൾ എത്ര വഴക്കിട്ടാലും, എത്ര പിണങ്ങിയാലും, അതൊന്നും നിന്നോടുള്ള എന്റെ സ്നേഹത്തിനോ മോളുടെ സ്ഥാനത്തിനോ ഒരു മാറ്റവും വരുത്തില്ല.</p>
+            <p class="story-line highlight">For me, you'll always be the most important person in my life.</p>
+            <p class="story-line">അതുപോലെ തന്നെ, ഒരു കാര്യം ഞാൻ എന്റെ അനിയത്തിക്ക് promise ചെയ്യുന്നു...</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- PAGE 4 -->
+      <article class="view-card page-card" data-index="4" aria-label="Page 4: Always One Call Away">
+        <div class="page-inner">
+          <svg class="corner-svg tl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg tr" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg bl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg br" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <div class="page-header">
+            <span class="page-chapter">Chapter IV · Always One Call Away</span>
+            <button class="reveal-skip-btn" type="button">Reveal all</button>
+          </div>
+          <div class="page-body">
+            <p class="story-line">ജീവിതത്തിൽ എപ്പോഴെങ്കിലും മോൾക്ക് ആരുമില്ലെന്ന് തോന്നുന്ന സാഹചര്യം വന്നാൽ, അങ്ങനെയൊരു തോന്നലിൽ ഒറ്റയ്ക്ക് നിൽക്കേണ്ടി വരികയില്ല. ഒരു വിളിപ്പുറത്ത് ഞാൻ ഉണ്ടാകും. Physically നിന്റെ കൂടെ ഇല്ലാത്ത സമയത്ത് പോലും, ഒരു call-ന്റെ അപ്പുറത്ത് ഞാൻ എപ്പോഴും ഉണ്ടാവും.</p>
+            <p class="story-line">എല്ലാ പ്രശ്നങ്ങൾക്കും പരിഹാരം എന്റെ കയ്യിൽ ഉണ്ടാകണമെന്നില്ല, പക്ഷേ അതെല്ലാം ഒറ്റയ്ക്ക് നേരിടേണ്ടി വരാതിരിക്കാൻ ഞാൻ കൂടെയുണ്ടാകും.</p>
+            <p class="story-line">ഇത്രയും നാളും എന്നെ സഹിച്ചതിനും, ഇപ്പോൾ സഹിക്കുന്നതിനും, ഇനി സഹിക്കാൻ പോകുന്നതിനും മോൾക്ക് ഒരു ആയിരം പുണ്യം കിട്ടും...അത് തീർച്ചയാണ്... 😌😂</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- PAGE 5 -->
+      <article class="view-card page-card" data-index="5" aria-label="Page 5: Jokes Apart">
+        <div class="page-inner">
+          <svg class="corner-svg tl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg tr" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg bl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg br" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <div class="page-header">
+            <span class="page-chapter">Chapter V · Jokes Apart...</span>
+            <button class="reveal-skip-btn" type="button">Reveal all</button>
+          </div>
+          <h2 class="page-heading english-accent story-line">But jokes apart...</h2>
+          <div class="page-body">
+            <p class="story-line highlight">I love you a lot, Pinkoosee.</p>
+            <p class="story-line">നീ എന്റെ കുഞ്ഞനിയത്തിയാണ്. എന്നും ആ സ്ഥാനം മോൾക്കുണ്ടാവും. ഈ അവകാശം മോൾക്ക് മാത്രമുള്ളതാണ് എന്നിൽ. Even Diljith comes under that. ❤️</p>
+            <p class="story-line highlight">So, don't worry too much about whatever the future holds for you.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- PAGE 6 -->
+      <article class="view-card page-card" data-index="6" aria-label="Page 6: Forever & Always">
+        <div class="page-inner">
+          <svg class="corner-svg tl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg tr" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg bl" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <svg class="corner-svg br" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" stroke-width="1.5"/><path d="M7 22C7 13 13 7 22 7" stroke="currentColor" stroke-width="1"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+          <div class="page-header">
+            <span class="page-chapter">Final Chapter · Forever &amp; Always</span>
+            <button class="reveal-skip-btn" type="button">Reveal all</button>
+          </div>
+          <div class="page-body">
+            <p class="story-line">നാളെ ജീവിതം നമ്മളെ എവിടെയൊക്കെ എത്തിക്കുമെന്ന് അറിയില്ല. ഓരോരുത്തർക്കും ഓരോ തിരക്കുകളും ഉത്തരവാദിത്തങ്ങളും ജീവിതവഴികളുമൊക്കെ ഉണ്ടാകും. എങ്കിലും, കാലം എത്ര കഴിഞ്ഞാലും, ദൂരങ്ങൾ എത്ര കൂടിയാലും, എന്റെ കുഞ്ഞനിയത്തിയായുള്ള നിന്റെ സ്ഥാനം ഒരിക്കലും മാറില്ല.</p>
+            <p class="story-line">മോളുടെ ഏറ്റവും ഇരുണ്ട സമയങ്ങളിൽ പോലും ഞാൻ നിന്റെ കൂടെയുണ്ടാവും. Whatever happens, നമുക്ക് ശരിയാക്കാം... എല്ലാം നമുക്ക് നോക്കാം.</p>
+            <p class="story-line bold-promise">ഈ ജീവിതം അവസാനിക്കുന്നതുവരെ, എന്റെ കൂടെ എന്റെ അനിയത്തിക്കുട്ടിയായി Pinkoose എന്നും ഉണ്ടാവുമെന്ന പ്രതീക്ഷയോടെ...</p>
+
+            <div class="signature-block story-line">
+              <div class="signature-label">Yours only,</div>
+              <div class="signature-name">PP 🥰</div>
+            </div>
+
+            <div class="final-actions story-line">
+              <button id="replayMagicBtn" class="btn-reread" type="button">Replay Magic ✨</button>
+              <button id="readAgainBtn" class="btn-reread secondary" type="button">Close Booklet</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Navigation Controls -->
+    <nav id="navBar" class="nav-bar" aria-label="Booklet navigation">
+      <button id="prevBtn" class="nav-btn" type="button">← Prev</button>
+      <div class="progress-wrap">
+        <div id="progressDots" class="progress-dots" role="tablist" aria-label="Pages"></div>
+        <span id="pageCounter" class="page-counter">Page 1 of 6</span>
+      </div>
+      <button id="nextBtn" class="nav-btn" type="button">Next →</button>
+    </nav>
+
+    <p id="swipeHint" class="swipe-hint">Tap anywhere for enchanted butterflies · Swipe or use arrows to turn pages</p>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* -----------------------------------------
+         1. Ambient Starfield + Golden Magic Dust Trail Canvas
+      ----------------------------------------- */
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, dpr = 1;
+      const ambientParticles = [];
+      const burstParticles = [];
+      const AMBIENT_COUNT = 44;
+      const MAX_BURST = 180;
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createAmbientParticle() {
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.0 + 0.6,
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: -(Math.random() * 0.26 + 0.06),
+          alpha: Math.random() * 0.55 + 0.2,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.02 + 0.008
+        };
+      }
+
+      function emitMagicDust(x, y, count = 14, spreadX = 80) {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < count; i++) {
+          if (burstParticles.length >= MAX_BURST) burstParticles.shift();
+          burstParticles.push({
+            x: x + (Math.random() - 0.5) * spreadX,
+            y: y + (Math.random() - 0.5) * 18,
+            r: Math.random() * 2.4 + 0.8,
+            vx: (Math.random() - 0.5) * 1.15,
+            vy: -(Math.random() * 1.55 + 0.35),
+            life: 1,
+            decay: Math.random() * 0.015 + 0.01,
+            hue: Math.random() > 0.3 ? '255, 232, 168' : '255, 200, 110'
+          });
+        }
+      }
+
+      function emitLineDustTrail(el) {
+        if (prefersReducedMotion || !el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const steps = 6;
+        for (let i = 0; i < steps; i++) {
+          setTimeout(() => {
+            const x = rect.left + (rect.width * (i / steps)) + Math.random() * 24;
+            const y = rect.top + Math.min(rect.height * 0.45, 28) + (Math.random() - 0.5) * 14;
+            emitMagicDust(x, y, 5, 28);
+          }, i * 110);
+        }
+      }
+
+      function initParticles() {
+        resizeCanvas();
+        ambientParticles.length = 0;
+        for (let i = 0; i < AMBIENT_COUNT; i++) {
+          ambientParticles.push(createAmbientParticle());
+        }
+      }
+
+      function renderParticles() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Ambient floating fireflies
+        for (let i = 0; i < ambientParticles.length; i++) {
+          const p = ambientParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.phase += p.speed;
+
+          if (p.y < -12) { p.y = height + 12; p.x = Math.random() * width; }
+          if (p.x < -12) p.x = width + 12;
+          if (p.x > width + 12) p.x = -12;
+
+          const twinkle = (Math.sin(p.phase) + 1) * 0.5;
+          const a = p.alpha * (0.42 + twinkle * 0.58);
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(248, 226, 173, ${a * 0.16})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 240, 198, ${a})`;
+          ctx.fill();
+        }
+
+        // Magic dust burst particles
+        for (let i = burstParticles.length - 1; i >= 0; i--) {
+          const b = burstParticles[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vx *= 0.985;
+          b.vy -= 0.012; // subtle upward float
+          b.life -= b.decay;
+
+          if (b.life <= 0) {
+            burstParticles.splice(i, 1);
+            continue;
+          }
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r * 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${b.hue}, ${b.life * 0.22})`;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${b.hue}, ${b.life * 0.95})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(renderParticles);
+      }
+
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      initParticles();
+      requestAnimationFrame(renderParticles);
+
+      /* -----------------------------------------
+         2. Enchanted SVG Butterflies (60fps WAAPI)
+      ----------------------------------------- */
+      const butterflyLayer = document.getElementById('butterfly-layer');
+      const butterflyColors = [
+        ['#fff3c4', '#f3c15f'],
+        ['#ffe6b8', '#e59a47'],
+        ['#f8e4ff', '#d8a6ff'],
+        ['#fff0d4', '#f0a875']
+      ];
+
+      function createButterflySVG(c1, c2) {
+        return `
+          <svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="bg_${c1.slice(1)}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${c1}" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="${c2}" stop-opacity="0.82"/>
+              </linearGradient>
+            </defs>
+            <g class="wing wing-left">
+              <path d="M31 30C22 14 8 11 7 22C6 31 18 35 31 32Z" fill="url(#bg_${c1.slice(1)})"/>
+              <path d="M31 33C20 35 12 43 16 50C21 56 29 45 31 34Z" fill="url(#bg_${c1.slice(1)})" fill-opacity="0.88"/>
+            </g>
+            <g class="wing wing-right">
+              <path d="M33 30C42 14 56 11 57 22C58 31 46 35 33 32Z" fill="url(#bg_${c1.slice(1)})"/>
+              <path d="M33 33C44 35 52 43 48 50C43 56 35 45 33 34Z" fill="url(#bg_${c1.slice(1)})" fill-opacity="0.88"/>
+            </g>
+            <ellipse cx="32" cy="33" rx="1.6" ry="8" fill="#fff7dc"/>
+          </svg>
+        `;
+      }
+
+      function spawnButterfly(startX, startY, isBurst = false) {
+        if (prefersReducedMotion) return;
+        const el = document.createElement('div');
+        el.className = 'butterfly';
+        const size = isBurst ? (22 + Math.random() * 14) : (24 + Math.random() * 18);
+        const [c1, c2] = butterflyColors[Math.floor(Math.random() * butterflyColors.length)];
+        el.style.setProperty('--b-size', `${size}px`);
+        el.style.setProperty('--flap-dur', `${0.32 + Math.random() * 0.2}s`);
+        el.innerHTML = `<div class="butterfly-wings">${createButterflySVG(c1, c2)}</div>`;
+        butterflyLayer.appendChild(el);
+
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        const dx1 = dir * (60 + Math.random() * 110);
+        const dx2 = dx1 + (Math.random() - 0.5) * 160;
+        const dx3 = dx2 + dir * (90 + Math.random() * 140);
+        const duration = isBurst ? (3400 + Math.random() * 1800) : (6800 + Math.random() * 3200);
+
+        const keyframes = [
+          { transform: `translate3d(${startX}px, ${startY}px, 0) scale(0.45) rotate(${dir * 12}deg)`, opacity: 0 },
+          { transform: `translate3d(${startX + dx1 * 0.45}px, ${startY - 70 - Math.random() * 50}px, 0) scale(1) rotate(${dir * -10}deg)`, opacity: 0.95, offset: 0.2 },
+          { transform: `translate3d(${startX + dx2 * 0.8}px, ${startY - 190 - Math.random() * 90}px, 0) scale(0.95) rotate(${dir * 14}deg)`, opacity: 0.88, offset: 0.6 },
+          { transform: `translate3d(${startX + dx3}px, ${startY - 340 - Math.random() * 140}px, 0) scale(0.55) rotate(${dir * -12}deg)`, opacity: 0 }
+        ];
+
+        const anim = el.animate(keyframes, {
+          duration,
+          easing: 'cubic-bezier(0.32, 0.08, 0.25, 1)',
+          fill: 'forwards'
+        });
+
+        anim.onfinish = () => el.remove();
+      }
+
+      function spawnButterflyBurst(x, y, count = 3) {
+        emitMagicDust(x, y, 22, 65);
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            spawnButterfly(x + (Math.random() - 0.5) * 40, y + (Math.random() - 0.5) * 20, true);
+          }, i * 160);
+        }
+      }
+
+      // Gentle ambient butterflies fluttering across the scene
+      if (!prefersReducedMotion) {
+        setTimeout(() => spawnButterfly(width * 0.16, height * 0.78), 1000);
+        setInterval(() => {
+          if (document.hidden) return;
+          spawnButterfly(Math.random() * width * 0.8 + width * 0.1, height * (0.68 + Math.random() * 0.25));
+        }, 4200);
+      }
+
+      // Tap anywhere (except buttons) for a tiny butterfly & sparkle burst
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a')) return;
+        emitMagicDust(e.clientX, e.clientY, 12, 24);
+        if (Math.random() > 0.35) spawnButterfly(e.clientX, e.clientY, true);
+      }, { passive: true });
+
+      /* -----------------------------------------
+         3. Synthesized Music Box Audio (Web Audio API)
+      ----------------------------------------- */
+      const audioToggle = document.getElementById('audioToggle');
+      const audioLabel = document.getElementById('audioLabel');
+      let audioCtx = null;
+      let isPlaying = false;
+      let melodyTimer = null;
+      let noteIndex = 0;
+
+      const melody = [
+        { f: 523.25, d: 0.55 }, { f: 659.25, d: 0.55 }, { f: 783.99, d: 0.90 }, { f: 659.25, d: 0.55 },
+        { f: 587.33, d: 0.55 }, { f: 659.25, d: 0.55 }, { f: 523.25, d: 1.05 }, { f: 440.00, d: 0.55 },
+        { f: 523.25, d: 0.55 }, { f: 659.25, d: 0.90 }, { f: 587.33, d: 0.55 }, { f: 493.88, d: 0.55 },
+        { f: 392.00, d: 1.10 }, { f: 523.25, d: 0.55 }, { f: 659.25, d: 0.55 }, { f: 783.99, d: 0.90 },
+        { f: 880.00, d: 0.55 }, { f: 783.99, d: 0.55 }, { f: 659.25, d: 0.55 }, { f: 587.33, d: 0.90 },
+        { f: 523.25, d: 1.40 }
+      ];
+
+      function playMusicBoxNote(freq, duration) {
+        if (!audioCtx || !isPlaying) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overtoneGain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.95);
+
+        overtoneGain.gain.setValueAtTime(0.0001, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.015, now + 0.015);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.45);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration + 1.0);
+        overtone.stop(now + duration + 1.0);
+      }
+
+      function scheduleNextNote() {
+        if (!isPlaying) return;
+        const note = melody[noteIndex % melody.length];
+        playMusicBoxNote(note.f, note.d);
+        noteIndex++;
+        melodyTimer = setTimeout(scheduleNextNote, note.d * 1000);
+      }
+
+      function startAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          if (isPlaying) return;
+          isPlaying = true;
+          audioToggle.classList.add('playing');
+          audioLabel.textContent = 'Music On';
+          scheduleNextNote();
+        } catch (err) {
+          console.warn('Audio unavailable:', err);
+        }
+      }
+
+      function stopAudio() {
+        isPlaying = false;
+        clearTimeout(melodyTimer);
+        audioToggle.classList.remove('playing');
+        audioLabel.textContent = 'Music Off';
+      }
+
+      audioToggle.addEventListener('click', () => {
+        if (isPlaying) stopAudio();
+        else startAudio();
+      });
+
+      /* -----------------------------------------
+         4. Booklet Navigation & Ancient Ink Reveals
+      ----------------------------------------- */
+      const cards = Array.from(document.querySelectorAll('.view-card'));
+      const totalStoryPages = cards.length - 1;
+      const openBookBtn = document.getElementById('openBookBtn');
+      const readAgainBtn = document.getElementById('readAgainBtn');
+      const replayMagicBtn = document.getElementById('replayMagicBtn');
+      const navBar = document.getElementById('navBar');
+      const swipeHint = document.getElementById('swipeHint');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const progressDots = document.getElementById('progressDots');
+      const pageCounter = document.getElementById('pageCounter');
+      const bookWrapper = document.getElementById('bookWrapper');
+
+      let currentIndex = 0;
+      let revealTimers = [];
+
+      for (let i = 1; i <= totalStoryPages; i++) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot';
+        dot.setAttribute('aria-label', `Go to page ${i}`);
+        dot.addEventListener('click', () => goTo(i));
+        progressDots.appendChild(dot);
+      }
+      const dots = Array.from(progressDots.querySelectorAll('.dot'));
+
+      function clearRevealTimers() {
+        revealTimers.forEach(t => clearTimeout(t));
+        revealTimers = [];
+      }
+
+      function revealAllLines(card) {
+        clearRevealTimers();
+        const lines = card.querySelectorAll('.story-line');
+        lines.forEach(el => el.classList.add('revealed'));
+        const skipBtn = card.querySelector('.reveal-skip-btn');
+        if (skipBtn) skipBtn.classList.add('hidden');
+      }
+
+      function startLineReveal(card) {
+        clearRevealTimers();
+        const lines = Array.from(card.querySelectorAll('.story-line'));
+        const skipBtn = card.querySelector('.reveal-skip-btn');
+        if (skipBtn) {
+          skipBtn.classList.remove('hidden');
+          skipBtn.onclick = () => revealAllLines(card);
+        }
+
+        lines.forEach(el => el.classList.remove('revealed'));
+
+        lines.forEach((el, idx) => {
+          const delay = 260 + idx * 920;
+          const timer = setTimeout(() => {
+            el.classList.add('revealed');
+            emitLineDustTrail(el);
+            if (idx === lines.length - 1 && skipBtn) {
+              skipBtn.classList.add('hidden');
+            }
+          }, delay);
+          revealTimers.push(timer);
+        });
+      }
+
+      function goTo(targetIndex) {
+        if (targetIndex < 0 || targetIndex >= cards.length || targetIndex === currentIndex) return;
+
+        const goingForward = targetIndex > currentIndex;
+        const currentCard = cards[currentIndex];
+        const nextCard = cards[targetIndex];
+
+        currentCard.classList.remove('active');
+        currentCard.classList.add(goingForward ? 'exit-left' : 'exit-right');
+
+        nextCard.classList.remove('exit-left', 'exit-right');
+        void nextCard.offsetWidth;
+        nextCard.classList.add('active');
+
+        setTimeout(() => {
+          currentCard.classList.remove('exit-left', 'exit-right');
+        }, 780);
+
+        currentIndex = targetIndex;
+
+        // Burst of butterflies & golden sparkles from book spine
+        const rect = bookWrapper.getBoundingClientRect();
+        spawnButterflyBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.55, 3);
+
+        const inner = nextCard.querySelector('.page-inner');
+        if (inner) inner.scrollTop = 0;
+
+        const isCover = currentIndex === 0;
+        navBar.classList.toggle('visible', !isCover);
+        swipeHint.classList.toggle('visible', !isCover);
+
+        if (!isCover) {
+          prevBtn.disabled = currentIndex === 1;
+          nextBtn.disabled = currentIndex === totalStoryPages;
+          pageCounter.textContent = `Page ${currentIndex} of ${totalStoryPages}`;
+          dots.forEach((d, idx) => d.classList.toggle('active', idx + 1 === currentIndex));
+          startLineReveal(nextCard);
+        } else {
+          clearRevealTimers();
+        }
+      }
+
+      openBookBtn.addEventListener('click', () => {
+        startAudio();
+        goTo(1);
+      });
+
+      readAgainBtn.addEventListener('click', () => goTo(0));
+      replayMagicBtn.addEventListener('click', () => {
+        const rect = bookWrapper.getBoundingClientRect();
+        spawnButterflyBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.55, 4);
+        goTo(1);
+      });
+
+      prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (currentIndex === 0) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            startAudio();
+            goTo(1);
+          }
+          return;
+        }
+        if (e.key === 'ArrowRight') goTo(currentIndex + 1);
+        else if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      bookWrapper.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      bookWrapper.addEventListener('touchend', (e) => {
+        if (currentIndex === 0) return;
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        const dy = e.changedTouches[0].screenY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) goTo(currentIndex + 1);
+          else goTo(currentIndex - 1);
+        }
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
